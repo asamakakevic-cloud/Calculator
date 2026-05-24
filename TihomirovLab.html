@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Калькулятор</title>
+</head>
+<body>
+    <h1>Калькулятор</h1>
+    
+    <!-- Поле для ввода -->
+    <input type="text" id="display" readonly style="width: 200px; height: 30px; font-size: 18px;">
+    
+    <br><br>
+    
+    <!-- Кнопки с цифрами -->
+    <button class="digit">1</button>
+    <button class="digit">2</button>
+    <button class="digit">3</button>
+    <br>
+    <button class="digit">4</button>
+    <button class="digit">5</button>
+    <button class="digit">6</button>
+    <br>
+    <button class="digit">7</button>
+    <button class="digit">8</button>
+    <button class="digit">9</button>
+    <br>
+    <button class="digit">0</button>
+    <button class="digit">.</button>
+    
+    <br><br>
+    
+    <!-- Кнопки действий -->
+    <button class="operator">+</button>
+    <button class="operator">-</button>
+    <button class="operator">*</button>
+    <button class="operator">/</button>
+    
+    <br><br>
+    
+    <!-- Кнопки управления -->
+    <button id="equals">=</button>
+    <button id="clear">C</button>
+    
+    <br><br>
+    
+    <hr>
+    
+    <!-- Блок с историей -->
+    <h3>История вычислений:</h3>
+    <div id="historyList"></div>
+    
+    <button id="clearHistory">Очистить историю</button>
+    
+    <script>
+        let display = document.getElementById('display');
+        let historyList = document.getElementById('historyList');
+        
+        let currentExpression = '';
+        
+        function addToHistory(expression, result) {
+            let historyItem = document.createElement('div');
+            historyItem.innerHTML = expression + ' = ' + result;
+            historyList.appendChild(historyItem);
+        }
+        
+        function calculate(expression) {
+            try {
+                let result = eval(expression);
+                if (isNaN(result) || !isFinite(result)) {
+                    return null;
+                }
+                return result;
+            } catch(error) {
+                return null;
+            }
+        }
+        
+        let digitButtons = document.getElementsByClassName('digit');
+        for (let i = 0; i < digitButtons.length; i++) {
+            digitButtons[i].addEventListener('click', function() {
+                currentExpression = currentExpression + this.innerHTML;
+                display.value = currentExpression;
+            });
+        }
+        
+        let operatorButtons = document.getElementsByClassName('operator');
+        for (let i = 0; i < operatorButtons.length; i++) {
+            operatorButtons[i].addEventListener('click', function() {
+                currentExpression = currentExpression + this.innerHTML;
+                display.value = currentExpression;
+            });
+        }
+        
+        let equalsBtn = document.getElementById('equals');
+        equalsBtn.addEventListener('click', function() {
+            if (currentExpression == '') {
+                return;
+            }
+            
+            let result = calculate(currentExpression);
+            
+            if (result != null) {
+                addToHistory(currentExpression, result);
+                display.value = result;
+                currentExpression = String(result);
+            } else {
+                display.value = 'Ошибка';
+                currentExpression = '';
+            }
+        });
+        
+        // Кнопка C
+        let clearBtn = document.getElementById('clear');
+        clearBtn.addEventListener('click', function() {
+            currentExpression = '';
+            display.value = '';
+        });
+        
+        // Очистка истории
+        let clearHistoryBtn = document.getElementById('clearHistory');
+        clearHistoryBtn.addEventListener('click', function() {
+            while (historyList.firstChild) {
+                historyList.removeChild(historyList.firstChild);
+            }
+        });
+    </script>
+</body>
+</html>
